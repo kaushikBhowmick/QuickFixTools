@@ -6,7 +6,6 @@
     <title>Free Online PDF Editor - Merge, Split, Sign & JPG to PDF | QuickFix Tools</title>
     <meta name="description" content="Edit PDF files online for free. Merge PDFs, delete or rotate pages, add text and signatures, or convert JPG images to PDF instantly in your browser.">
     
-    <!-- Fast Client-Side PDF Libraries -->
     <script src="https://unpkg.com"></script>
     <script src="https://cloudflare.com"></script>
     
@@ -46,7 +45,6 @@
         .header-box h1 { font-size: 2rem; font-weight: 800; color: var(--dark); }
         .header-box p { color: var(--muted); }
 
-        /* Tool Switcher Tabs */
         .tabs {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -84,8 +82,8 @@
 
         .panel.active { display: block; }
 
-        /* Drop Zone */
         .drop-zone {
+            display: block;
             border: 2px dashed #cbd5e1;
             background: #f8fafc;
             border-radius: 12px;
@@ -97,8 +95,19 @@
         }
 
         .drop-zone:hover { border-color: var(--primary); background: #fef2f2; }
-        .drop-zone p { font-weight: 600; color: var(--dark); margin-top: 0.5rem; }
+        .drop-zone p { font-weight: 700; color: var(--dark); margin-top: 0.5rem; font-size: 1.05rem; }
         .drop-zone small { color: var(--muted); }
+
+        .select-btn-fake {
+            display: inline-block;
+            margin-top: 0.9rem;
+            background: var(--primary);
+            color: #fff;
+            padding: 0.55rem 1.3rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
 
         .btn {
             background: var(--primary);
@@ -118,7 +127,6 @@
         .btn-blue { background: var(--blue); }
         .btn-blue:hover { background: #1d4ed8; }
 
-        /* File List */
         .file-list { list-style: none; margin: 1rem 0; }
         .file-item {
             background: #f1f5f9;
@@ -132,7 +140,6 @@
             font-size: 0.9rem;
         }
 
-        /* Page Organizer Grid */
         .pages-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -146,7 +153,6 @@
             padding: 0.6rem;
             text-align: center;
             background: #fff;
-            position: relative;
         }
 
         .page-card canvas {
@@ -165,8 +171,8 @@
         }
 
         .mini-btn {
-            padding: 0.3rem 0.6rem;
-            font-size: 0.75rem;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.78rem;
             border: none;
             border-radius: 4px;
             cursor: pointer;
@@ -176,11 +182,11 @@
         .btn-rot { background: #e0f2fe; color: #0369a1; }
         .btn-del { background: #fee2e2; color: #dc2626; }
 
-        /* Sign & Text Editor */
         .editor-controls {
             display: flex;
             gap: 0.8rem;
             flex-wrap: wrap;
+            align-items: center;
             margin-bottom: 1rem;
             background: #f1f5f9;
             padding: 1rem;
@@ -234,39 +240,40 @@
 
         <!-- PANEL 1: MERGE PDF -->
         <div id="merge-panel" class="panel active">
-            <div class="drop-zone" onclick="document.getElementById('merge-input').click()">
+            <label class="drop-zone" for="merge-input">
                 <div style="font-size:2.2rem;">📑</div>
-                <p>Click to Select Multiple PDF Files to Combine</p>
-                <small>Select 2 or more PDF files at once</small>
-                <input type="file" id="merge-input" accept="application/pdf" multiple style="display:none;" onchange="handleMergeFiles(this.files)">
-            </div>
+                <p>Select Multiple PDF Files to Combine</p>
+                <small>Choose 2 or more PDF files from your device</small><br>
+                <span class="select-btn-fake">Choose PDF Files</span>
+                <input type="file" id="merge-input" accept="application/pdf,.pdf" multiple style="display:none;">
+            </label>
             <ul id="merge-list" class="file-list"></ul>
             <button class="btn" onclick="mergePDFs()">Merge & Download Combined PDF</button>
         </div>
 
         <!-- PANEL 2: DELETE & ROTATE PAGES -->
         <div id="organize-panel" class="panel">
-            <div class="drop-zone" onclick="document.getElementById('org-input').click()">
+            <label class="drop-zone" for="org-input">
                 <div style="font-size:2.2rem;">✂️</div>
                 <p>Upload a PDF to Delete or Rotate Specific Pages</p>
-                <small>Click any page's Rotate or Delete button below</small>
-                <input type="file" id="org-input" accept="application/pdf" style="display:none;" onchange="loadOrganizePDF(this.files[0])">
-            </div>
+                <small>Click any page's Rotate or Delete button below</small><br>
+                <span class="select-btn-fake">Choose PDF File</span>
+                <input type="file" id="org-input" accept="application/pdf,.pdf" style="display:none;">
+            </label>
             <div id="pages-container" class="pages-grid"></div>
             <button id="save-org-btn" class="btn" style="display:none;" onclick="saveOrganizedPDF()">Download Updated PDF</button>
         </div>
 
         <!-- PANEL 3: ADD TEXT & SIGNATURE -->
         <div id="sign-panel" class="panel">
-            <div class="drop-zone" id="sign-drop" onclick="document.getElementById('sign-pdf-input').click()">
+            <label class="drop-zone" id="sign-drop" for="sign-pdf-input">
                 <div style="font-size:2.2rem;">✍️</div>
                 <p>Upload PDF to Type Text or Place Signature</p>
-                <small>After uploading, click anywhere on the PDF page to place your text or signature</small>
-                <input type="file" id="sign-pdf-input" accept="application/pdf" style="display:none;" onchange="loadSignPDF(this.files[0])">
-            </div>
+                <small>After uploading, click anywhere on the PDF page to stamp text or signature</small><br>
+                <span class="select-btn-fake">Choose PDF File</span>
+                <input type="file" id="sign-pdf-input" accept="application/pdf,.pdf" style="display:none;">
+            </label>
 
             <div id="sign-workspace" style="display:none;">
                 <div class="editor-controls">
                     <select id="page-selector" onchange="renderSignPage()"></select>
-                    <input type="text" id="pdf-text-input" placeholder="Type text here..." value="Approved">
-                    <input type="number" id="pdf-font-size" value="18" min="8" max="72" style="width:75px;" title="Font Size">
