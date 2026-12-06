@@ -6,7 +6,7 @@
     <title>Free Online PDF Editor - Merge, Split, Sign & JPG to PDF | QuickFix Tools</title>
     <meta name="description" content="Edit PDF files online for free. Merge PDFs, delete or rotate pages, add text and signatures, or convert JPG images to PDF instantly in your browser.">
     
-    <script src="https://unpkg.com"></script>
+    <script src="https://cloudflare.com"></script>
     <script src="https://cloudflare.com"></script>
     
     <style>
@@ -37,10 +37,8 @@
         .logo { font-size: 1.3rem; font-weight: 800; color: var(--dark); text-decoration: none; }
         .logo span { color: var(--blue); }
         .back-btn { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
-        .back-btn:hover { color: var(--dark); }
 
         .container { max-width: 1050px; margin: 2rem auto; padding: 0 1.2rem; }
-
         .header-box { text-align: center; margin-bottom: 2rem; }
         .header-box h1 { font-size: 2rem; font-weight: 800; color: var(--dark); }
         .header-box p { color: var(--muted); }
@@ -61,14 +59,12 @@
             font-size: 0.95rem;
             cursor: pointer;
             color: var(--text);
-            transition: all 0.2s;
         }
 
         .tab-btn.active {
             background: var(--primary);
             color: white;
             border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
         }
 
         .panel {
@@ -77,67 +73,68 @@
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 2rem;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
         }
 
         .panel.active { display: block; }
 
-        .drop-zone {
-            display: block;
+        .upload-box {
             border: 2px dashed #cbd5e1;
             background: #f8fafc;
             border-radius: 12px;
-            padding: 2.5rem 1rem;
+            padding: 2rem 1rem;
             text-align: center;
-            cursor: pointer;
-            transition: border-color 0.2s, background 0.2s;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.2rem;
         }
 
-        .drop-zone:hover { border-color: var(--primary); background: #fef2f2; }
-        .drop-zone p { font-weight: 700; color: var(--dark); margin-top: 0.5rem; font-size: 1.05rem; }
-        .drop-zone small { color: var(--muted); }
-
-        .select-btn-fake {
-            display: inline-block;
-            margin-top: 0.9rem;
-            background: var(--primary);
-            color: #fff;
-            padding: 0.55rem 1.3rem;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.9rem;
+        /* Visible, reliable file button */
+        .visible-file-input {
+            margin-top: 1rem;
+            padding: 0.6rem;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            max-width: 100%;
         }
 
         .btn {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 0.9rem 1.8rem;
+            padding: 0.95rem 1.8rem;
             border-radius: 8px;
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             width: 100%;
             margin-top: 1rem;
-            transition: background 0.2s;
         }
 
         .btn:hover { background: var(--primary-dark); }
         .btn-blue { background: var(--blue); }
-        .btn-blue:hover { background: #1d4ed8; }
+
+        .status-msg {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: none;
+        }
 
         .file-list { list-style: none; margin: 1rem 0; }
         .file-item {
             background: #f1f5f9;
-            padding: 0.7rem 1rem;
+            padding: 0.75rem 1rem;
             border-radius: 8px;
             margin-bottom: 0.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
         }
 
         .pages-grid {
@@ -194,10 +191,9 @@
         }
 
         .editor-controls input, .editor-controls select {
-            padding: 0.6rem;
+            padding: 0.55rem;
             border: 1px solid var(--border);
             border-radius: 6px;
-            font-size: 0.9rem;
         }
 
         .canvas-wrapper {
@@ -232,48 +228,50 @@
         </div>
 
         <div class="tabs">
-            <button class="tab-btn active" onclick="openTab('merge-panel', this)">1. Merge PDFs</button>
-            <button class="tab-btn" onclick="openTab('organize-panel', this)">2. Delete & Rotate Pages</button>
-            <button class="tab-btn" onclick="openTab('sign-panel', this)">3. Add Text & Sign PDF</button>
-            <button class="tab-btn" onclick="openTab('img2pdf-panel', this)">4. JPG / PNG to PDF</button>
+            <button type="button" class="tab-btn active" onclick="openTab('merge-panel', this)">1. Merge PDFs</button>
+            <button type="button" class="tab-btn" onclick="openTab('organize-panel', this)">2. Delete & Rotate Pages</button>
+            <button type="button" class="tab-btn" onclick="openTab('sign-panel', this)">3. Add Text & Sign PDF</button>
+            <button type="button" class="tab-btn" onclick="openTab('img2pdf-panel', this)">4. JPG / PNG to PDF</button>
         </div>
 
         <!-- PANEL 1: MERGE PDF -->
         <div id="merge-panel" class="panel active">
-            <label class="drop-zone" for="merge-input">
-                <div style="font-size:2.2rem;">📑</div>
-                <p>Select Multiple PDF Files to Combine</p>
-                <small>Choose 2 or more PDF files from your device</small><br>
-                <span class="select-btn-fake">Choose PDF Files</span>
-                <input type="file" id="merge-input" accept="application/pdf,.pdf" multiple style="display:none;">
-            </label>
+            <div class="upload-box">
+                <div style="font-size:2rem;">📑</div>
+                <p style="font-weight:700; margin-top:0.4rem;">Select Multiple PDF Files to Combine</p>
+                <input type="file" id="merge-input" class="visible-file-input" accept=".pdf,application/pdf" multiple onchange="addMergeFiles(this)">
+            </div>
+            <div id="merge-status" class="status-msg"></div>
             <ul id="merge-list" class="file-list"></ul>
-            <button class="btn" onclick="mergePDFs()">Merge & Download Combined PDF</button>
+            <button type="button" class="btn" onclick="mergePDFs()">Merge & Download Combined PDF</button>
         </div>
 
         <!-- PANEL 2: DELETE & ROTATE PAGES -->
         <div id="organize-panel" class="panel">
-            <label class="drop-zone" for="org-input">
-                <div style="font-size:2.2rem;">✂️</div>
-                <p>Upload a PDF to Delete or Rotate Specific Pages</p>
-                <small>Click any page's Rotate or Delete button below</small><br>
-                <span class="select-btn-fake">Choose PDF File</span>
-                <input type="file" id="org-input" accept="application/pdf,.pdf" style="display:none;">
-            </label>
+            <div class="upload-box">
+                <div style="font-size:2rem;">✂️</div>
+                <p style="font-weight:700; margin-top:0.4rem;">Select a PDF to Delete or Rotate Specific Pages</p>
+                <input type="file" id="org-input" class="visible-file-input" accept=".pdf,application/pdf" onchange="loadOrganizePDF(this)">
+            </div>
+            <div id="org-status" class="status-msg"></div>
             <div id="pages-container" class="pages-grid"></div>
-            <button id="save-org-btn" class="btn" style="display:none;" onclick="saveOrganizedPDF()">Download Updated PDF</button>
+            <button type="button" id="save-org-btn" class="btn" style="display:none;" onclick="saveOrganizedPDF()">Download Updated PDF</button>
         </div>
 
         <!-- PANEL 3: ADD TEXT & SIGNATURE -->
         <div id="sign-panel" class="panel">
-            <label class="drop-zone" id="sign-drop" for="sign-pdf-input">
-                <div style="font-size:2.2rem;">✍️</div>
-                <p>Upload PDF to Type Text or Place Signature</p>
-                <small>After uploading, click anywhere on the PDF page to stamp text or signature</small><br>
-                <span class="select-btn-fake">Choose PDF File</span>
-                <input type="file" id="sign-pdf-input" accept="application/pdf,.pdf" style="display:none;">
-            </label>
+            <div class="upload-box" id="sign-drop">
+                <div style="font-size:2rem;">✍️</div>
+                <p style="font-weight:700; margin-top:0.4rem;">Select a PDF to Type Text or Place Signature</p>
+                <input type="file" id="sign-pdf-input" class="visible-file-input" accept=".pdf,application/pdf" onchange="loadSignPDF(this)">
+            </div>
 
             <div id="sign-workspace" style="display:none;">
                 <div class="editor-controls">
                     <select id="page-selector" onchange="renderSignPage()"></select>
+                    <input type="text" id="pdf-text-input" placeholder="Type text here..." value="Approved">
+                    <input type="number" id="pdf-font-size" value="18" min="8" max="72" style="width:75px;">
+                    <input type="color" id="pdf-text-color" value="#000000" style="height:36px; padding:2px;">
+                    <div>
+                        <small style="display:block; font-weight:700;">Signature Image:</small>
+                        <input type="file" accept="image/*" onchange="loadSigImage(this)">
