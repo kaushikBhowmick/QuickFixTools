@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport Size Photo Maker (A4/4x6) & Exact KB Resizer (SSC, WBCS, PAN) | QuickFix Tools</title>
+    <meta name="description" content="Free online Indian Passport Photo 300 DPI print sheet maker with Name & Date, plus Exact KB Photo & Signature Resizer for SSC, WBCS, UPSC & PAN Card.">
+    
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <script src="https://cloudflare.com"></script>
+
+    <style>
+        :root {
+            --primary: #16a34a;
+            --primary-dark: #15803d;
+            --blue: #2563eb;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.3rem; font-weight: 800; color: var(--dark); text-decoration: none; }
+        .logo span { color: var(--blue); }
+        .back-btn { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.2rem; }
+        .header-box { text-align: center; margin-bottom: 1.8rem; }
+        .header-box h1 { font-size: 2rem; font-weight: 800; color: var(--dark); }
+        .header-box p { color: var(--muted); }
+
+        .tabs {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+            background: var(--card);
+            padding: 0.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.9rem;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+        }
+
+        .panel {
+            display: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .panel.active { display: block; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .tabs { flex-direction: column; } }
+
+        .form-group { margin-bottom: 1.1rem; }
+        label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.35rem; color: var(--dark); }
+        input[type="file"], input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .color-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .color-btn {
+            padding: 0.45rem 0.9rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .color-btn.active { border-color: var(--primary); background: #f0fdf4; }
+        .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #94a3b8; }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            text-align: center;
+            display: inline-block;
+            text-decoration: none;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-blue { background: var(--blue); }
+        .btn-blue:hover { background: #1d4ed8; }
+
+        .crop-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            min-height: 240px;
+            max-height: 320px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .crop-box img { max-width: 100%; display: block; }
+
+        .preview-area {
+            background: #e2e8f0;
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .preview-area img { max-width: 100%; max-height: 380px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); background: #fff; }
+
+        .badge {
+            margin-top: 0.7rem;
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">⚡ QuickFix<span>Tools</span></a>
+        <a href="index.html" class="back-btn">← All Tools</a>
+    </nav>
+
+    <div class="container">
+        <div class="header-box">
+            <h1>Passport Photo Maker & Exam KB Resizer</h1>
+            <p>Create 300 DPI Printable Sheets (With Name & Date) & Compress Photos/Signatures to Exact KB</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTool('sheet-panel', this)">1. Passport Photo & Print Sheet Maker</button>
+            <button class="tab-btn" onclick="switchTool('kb-panel', this)">2. Govt Exam Photo & Signature KB Resizer</button>
+        </div>
+
+        <!-- TOOL 1: PASSPORT PHOTO & SHEET MAKER -->
+        <div id="sheet-panel" class="panel active">
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Step 1: Upload Portrait Photo</label>
+                        <input type="file" id="pp-input" accept="image/*" onchange="initCropper(this.files[0])">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Adjust Crop (Indian Passport 3.5cm × 4.5cm)</label>
+                        <div class="crop-box">
+                            <img id="crop-target" style="display:none;" alt="Crop Preview">
+                            <span id="crop-placeholder" style="color:var(--muted);">Upload a photo to crop</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Optional: Name & Date of Photo (For SSC / PSC Exams)</label>
+                        <input type="text" id="pp-caption" placeholder="e.g. KAUSHIK BHOWMICK | 06-12-2026">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Background Fill (For Transparent PNGs)</label>
+                        <div class="color-row">
+                            <div class="color-btn active" onclick="pickBg('#ffffff', this)"><span class="dot" style="background:#fff;"></span> White</div>
+                            <div class="color-btn" onclick="pickBg('#bae6fd', this)"><span class="dot" style="background:#bae6fd;"></span> Light Blue</div>
+                            <div class="color-btn" onclick="pickBg('#fecaca', this)"><span class="dot" style="background:#fecaca;"></span> Light Red</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="gap:0.8rem;">
+                        <div class="form-group">
+                            <label>Paper Size</label>
+                            <select id="paper-size">
+                                <option value="4x6">4×6 Inch Photo Paper</option>
+                                <option value="A4">A4 Full Sheet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Copies</label>
+                            <select id="copy-count">
+                                <option value="6">6 Copies</option>
+                                <option value="12">12 Copies</option>
+                                <option value="30">30 Copies (A4 Sheet)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="buildPrintSheet()">Generate Printable Sheet (300 DPI)</button>
+                </div>
+
+                <div>
+                    <label>Printable Sheet Output (With Scissor Cut Lines)</label>
+                    <div class="preview-area">
+                        <img id="sheet-out" style="display:none;" alt="Sheet Output">
+                        <span id="sheet-placeholder" style="color:var(--muted);">Your print-ready sheet will appear here</span>
+                        <div id="sheet-badge" class="badge" style="display:none;"></div>
+                    </div>
