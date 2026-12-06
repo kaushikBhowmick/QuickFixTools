@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Free Online PDF Editor - Merge, Split, Sign & JPG to PDF | QuickFix Tools</title>
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f8fafc; color: #1e293b; line-height: 1.6; }
@@ -16,7 +16,6 @@
         .container { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
         .header-box { text-align: center; margin-bottom: 1.5rem; }
         .header-box h1 { font-size: 1.9rem; font-weight: 800; color: #0f172a; }
-        #engine-status { display: inline-block; margin-top: 0.5rem; padding: 0.3rem 0.9rem; border-radius: 50px; font-size: 0.85rem; font-weight: 700; background: #fef3c7; color: #92400e; }
         .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.5rem; margin-bottom: 1.2rem; }
         .tab-btn { background: #fff; border: 1px solid #cbd5e1; padding: 0.85rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
         .tab-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
@@ -51,7 +50,7 @@
 <div class="container">
     <div class="header-box">
         <h1>Advanced PDF Studio</h1>
-        <div id="engine-status">⏳ Loading PDF Engine...</div>
+        <p style="color:#64748b;">Merge, Delete/Rotate Pages, Sign & Add Text, or Convert Images to PDF</p>
     </div>
 
     <div class="tabs">
@@ -65,7 +64,7 @@
     <div id="t-merge" class="panel active">
         <div class="upload-box">
             <p style="font-weight:700;">Step 1: Select 2 or More PDF Files to Combine</p>
-            <input type="file" id="in-merge" class="file-picker" accept=".pdf,application/pdf" multiple>
+            <input type="file" id="in-merge" class="file-picker" accept=".pdf,application/pdf" multiple onchange="handleMergeSelect(this)">
         </div>
         <div id="msg-merge" class="info-bar"></div>
         <ul id="list-merge" class="file-list"></ul>
@@ -76,7 +75,7 @@
     <div id="t-org" class="panel">
         <div class="upload-box">
             <p style="font-weight:700;">Select a PDF File to Delete or Rotate Pages</p>
-            <input type="file" id="in-org" class="file-picker" accept=".pdf,application/pdf">
+            <input type="file" id="in-org" class="file-picker" accept=".pdf,application/pdf" onchange="handleOrgSelect(this)">
         </div>
         <div id="msg-org" class="info-bar"></div>
         <div id="grid-org" class="pages-grid"></div>
@@ -87,7 +86,7 @@
     <div id="t-sign" class="panel">
         <div class="upload-box" id="box-sign-up">
             <p style="font-weight:700;">Select a PDF File to Add Text or Signature</p>
-            <input type="file" id="in-sign" class="file-picker" accept=".pdf,application/pdf">
+            <input type="file" id="in-sign" class="file-picker" accept=".pdf,application/pdf" onchange="handleSignSelect(this)">
         </div>
         <div id="box-sign-work" style="display:none;">
             <div class="editor-controls">
@@ -95,7 +94,7 @@
                 <input type="text" id="txt-val" value="Approved" placeholder="Type text...">
                 <input type="number" id="txt-size" value="18" min="8" max="72" style="width:70px;">
                 <input type="color" id="txt-col" value="#000000" style="height:36px;">
-                <input type="file" id="in-sig-img" accept="image/*" title="Upload Signature">
+                <input type="file" id="in-sig-img" accept="image/*" onchange="handleSigImg(this)">
             </div>
             <p style="font-size:0.85rem; color:#2563eb; font-weight:700; margin-bottom:0.5rem;">💡 Click anywhere on the PDF page below to stamp text or signature.</p>
             <div class="canvas-wrapper"><canvas id="edit-canvas"></canvas></div>
@@ -107,7 +106,7 @@
     <div id="t-img" class="panel">
         <div class="upload-box">
             <p style="font-weight:700;">Select JPG or PNG Images to Convert into PDF</p>
-            <input type="file" id="in-img" class="file-picker" accept="image/jpeg,image/png" multiple>
+            <input type="file" id="in-img" class="file-picker" accept="image/jpeg,image/png" multiple onchange="handleImgSelect(this)">
         </div>
         <div id="msg-img" class="info-bar"></div>
         <ul id="list-img" class="file-list"></ul>
@@ -116,19 +115,9 @@
 </div>
 
 <script>
-    window.addEventListener('load', function() {
-        const st = document.getElementById('engine-status');
-        if (window.PDFLib && window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com';
-            st.style.background = '#dcfce7';
-            st.style.color = '#166534';
-            st.textContent = '✅ System Ready! Select a file below.';
-        } else {
-            st.style.background = '#fee2e2';
-            st.style.color = '#991b1b';
-            st.textContent = '❌ Network blocked external script. Check internet & reload.';
-        }
-    });
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://jsdelivr.net';
+    }
 
     function showTab(id, btn) {
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -139,11 +128,12 @@
 
     // 1. MERGE
     let mergeFiles = [];
-    document.getElementById('in-merge').addEventListener('change', function(e) {
-        for (let f of e.target.files) mergeFiles.push(f);
+    function handleMergeSelect(input) {
+        if (!input.files || !input.files.length) return;
+        for (let f of input.files) mergeFiles.push(f);
         updateMergeUI();
-        e.target.value = '';
-    });
+        input.value = '';
+    }
 
     function updateMergeUI() {
         const msg = document.getElementById('msg-merge');
@@ -168,3 +158,13 @@
         saveFile(await out.save(), 'Merged_Document.pdf');
     }
 
+    // 2. ORGANIZE
+    let orgBytes = null, orgStates = [];
+    async function handleOrgSelect(input) {
+        const f = input.files[0];
+        if (!f) return;
+        const msg = document.getElementById('msg-org');
+        msg.style.display = 'block';
+        msg.textContent = '⏳ Rendering pages...';
+        orgBytes = await f.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: orgBytes.slice(0) }).promise;
