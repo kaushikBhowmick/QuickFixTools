@@ -95,17 +95,29 @@ async function openPDFForEdit(input) {
 
     try {
         rawPdfBytes = await file.arrayBuffer();
-        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(rawPdfBytes), disableWorker: true });
-        pdfJsDoc = await loadingTask.promise;
+        const { PDFDocument } = PDFLib;
+        const libDoc = await PDFDocument.load(rawPdfBytes, { ignoreEncryption: true });
+        const totalPages = libDoc.getPageCount();
 
         editItems = [];
         pageMeta = [];
         const sel = document.getElementById('page-select');
         sel.innerHTML = '';
 
-        for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+        for (let i = 1; i <= totalPages; i++) {
             pageMeta.push({ origIdx: i - 1, rotation: 0, deleted: false });
-            sel.innerHTML += `<option value="${i - 1}">Page ${i} of ${pdfJsDoc.numPages}</option>`;
+            sel.innerHTML += `<option value="${i - 1}">Page ${i} of ${totalPages}</option>`;
+        }
+
+        // Try loading visual preview, but never block editor if preview fails
+        pdfJsDoc = null;
+        try {
+            if (window.pdfjsLib) {
+                const task = pdfjsLib.getDocument({ data: new Uint8Array(rawPdfBytes.slice(0)), disableWorker: true });
+                pdfJsDoc = await task.promise;
+            }
+        } catch (previewErr) {
+            console.warn('Preview fallback active:', previewErr);
         }
 
         document.getElementById('upload-section').style.display = 'none';
@@ -153,16 +165,25 @@ function undoLastAction() {
 
 async function renderCurrentPage() {
     const idx = parseInt(document.getElementById('page-select').value);
-    const page = await pdfJsDoc.getPage(idx + 1);
-    const totalRot = (page.rotate + pageMeta[idx].rotation) % 360;
-    const viewport = page.getViewport({ scale: 1.4, rotation: totalRot });
-
     const canvas = document.getElementById('pdf-canvas');
     const ctx = canvas.getContext('2d');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
 
-    await page.render({ canvasContext: ctx, viewport }).promise;
+    if (pdfJsDoc) {
+        const page = await pdfJsDoc.getPage(idx + 1);
+        const totalRot = (page.rotate + pageMeta[idx].rotation) % 360;
+        const viewport = page.getViewport({ scale: 1.4, rotation: totalRot });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+    } else {
+        canvas.width = 650;
+        canvas.height = 850;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '16px Arial';
+        ctx.fillText('Page ' + (idx + 1) + ' (Click anywhere to place text or signature)', 40, 50);
+    }
 
     editItems.filter(item => item.pageIdx === idx).forEach(item => {
         const x = item.xr * canvas.width;
@@ -175,24 +196,3 @@ async function renderCurrentPage() {
             ctx.strokeRect(x - 10, y - 16, 140, 26);
             ctx.setLineDash([]);
         } else if (item.type === 'text') {
-            ctx.font = `bold ${item.size * 1.4}px Arial, sans-serif`;
-            ctx.fillStyle = item.color;
-            ctx.fillText(item.text, x, y);
-        } else if (item.type === 'sig') {
-            const img = new Image();
-            img.onload = () => ctx.drawImage(img, x, y - 25, 130, 50);
-            img.src = item.imgUrl;
-        }
-    });
-}
-
-document.getElementById('pdf-canvas').addEventListener('click', function(e) {
-    const rect = this.getBoundingClientRect();
-    const xr = (e.clientX - rect.left) / rect.width;
-    const yr = (e.clientY - rect.top) / rect.height;
-    const pageIdx = parseInt(document.getElementById('page-select').value);
-
-    if (pendingSigUrl) {
-        editItems.push({ pageIdx, type: 'sig', imgUrl: pendingSigUrl, xr, yr });
-        pendingSigUrl = null;
-        setMode('text');
