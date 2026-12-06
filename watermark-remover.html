@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Online Watermark & Object Remover from Photo | QuickFix Tools</title>
+    <meta name="description" content="Erase unwanted watermarks, logos, dates, text, or objects from any image online for free. Fast, private, browser-based magic eraser.">
+    <style>
+        :root {
+            --primary: #d97706;
+            --primary-dark: #b45309;
+            --blue: #2563eb;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.3rem; font-weight: 800; color: var(--dark); text-decoration: none; }
+        .logo span { color: var(--blue); }
+        .back-btn { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1.2rem; }
+        .header-box { text-align: center; margin-bottom: 1.8rem; }
+        .header-box h1 { font-size: 2rem; font-weight: 800; color: var(--dark); }
+        .header-box p { color: var(--muted); }
+
+        .workspace {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 3rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .drop-zone:hover { border-color: var(--primary); background: #fffbeb; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 0.9rem 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .tool-group { display: flex; align-items: center; gap: 0.7rem; font-weight: 600; font-size: 0.9rem; }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: var(--primary-dark); }
+        .btn-sec { background: #e2e8f0; color: var(--dark); }
+        .btn-sec:hover { background: #cbd5e1; }
+        .btn-green { background: #16a34a; }
+        .btn-green:hover { background: #15803d; }
+
+        .canvas-area {
+            position: relative;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 350px;
+            touch-action: none;
+        }
+
+        .canvas-stack { position: relative; display: inline-block; line-height: 0; }
+        #img-canvas { display: block; max-width: 100%; max-height: 65vh; }
+        #mask-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            opacity: 0.55;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">⚡ QuickFix<span>Tools</span></a>
+        <a href="index.html" class="back-btn">← All Tools</a>
+    </nav>
+
+    <div class="container">
+        <div class="header-box">
+            <h1>Pro Watermark & Object Eraser</h1>
+            <p>Paint over any watermark, text, date stamp, or unwanted object to erase it seamlessly</p>
+        </div>
+
+        <div class="workspace">
+            <div id="upload-box" class="drop-zone" onclick="document.getElementById('wm-input').click()">
+                <div style="font-size:2.5rem;">🪄</div>
+                <p style="font-weight:700; margin-top:0.5rem;">Click to Upload Image (JPG, PNG, WebP)</p>
+                <small style="color:var(--muted);">100% Private — Image never leaves your device</small>
+                <input type="file" id="wm-input" accept="image/*" style="display:none;" onchange="loadWMImage(this.files[0])">
+            </div>
+
+            <div id="editor-box" style="display:none;">
+                <div class="toolbar">
+                    <div class="tool-group">
+                        <label>Brush Size:</label>
+                        <input type="range" id="brush-size" min="5" max="80" value="25">
+                        <span id="brush-val">25px</span>
+                    </div>
+
+                    <div class="tool-group">
+                        <button class="btn btn-sec" onclick="undoMask()">↩️ Undo</button>
+                        <button class="btn btn-sec" onclick="clearMask()">🧹 Clear Selection</button>
+                        <button class="btn" onclick="eraseWatermark()">✨ Erase Object</button>
+                        <button class="btn btn-green" onclick="downloadResult()">⬇️ Download</button>
+                    </div>
+                </div>
+
+                <div class="canvas-area">
+                    <div class="canvas-stack">
+                        <canvas id="img-canvas"></canvas>
+                        <canvas id="mask-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const imgCanvas = document.getElementById('img-canvas');
+        const imgCtx = imgCanvas.getContext('2d', { willReadFrequently: true });
+        const maskCanvas = document.getElementById('mask-canvas');
+        const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+        let isDrawing = false;
+        let historyStack = [];
+        let lastX = 0, lastY = 0;
+
+        document.getElementById('brush-size').addEventListener('input', function() {
+            document.getElementById('brush-val').textContent = this.value + 'px';
+        });
+
+        function loadWMImage(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let w = img.width;
+                    let h = img.height;
+                    const maxDim = 1400;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+
+                    imgCanvas.width = maskCanvas.width = w;
+                    imgCanvas.height = maskCanvas.height = h;
+
+                    imgCtx.drawImage(img, 0, 0, w, h);
+                    maskCtx.clearRect(0, 0, w, h);
+                    historyStack = [imgCtx.getImageData(0, 0, w, h)];
+
+                    document.getElementById('upload-box').style.display = 'none';
+                    document.getElementById('editor-box').style.display = 'block';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getPos(e) {
+            const rect = maskCanvas.getBoundingClientRect();
+            const scaleX = maskCanvas.width / rect.width;
+            const scaleY = maskCanvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+            drawStroke(pos.x, pos.y);
+        }
+
+        function moveDraw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            drawStroke(pos.x, pos.y);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function endDraw() { isDrawing = false; }
+
+        function drawStroke(x, y) {
+            const size = parseInt(document.getElementById('brush-size').value) * (maskCanvas.width / maskCanvas.getBoundingClientRect().width);
+            maskCtx.strokeStyle = '#ef4444';
+            maskCtx.fillStyle = '#ef4444';
+            maskCtx.lineWidth = size;
+            maskCtx.lineCap = 'round';
+            maskCtx.lineJoin = 'round';
+
+            maskCtx.beginPath();
+            maskCtx.moveTo(lastX, lastY);
+            maskCtx.lineTo(x, y);
+            maskCtx.stroke();
+        }
+
+        maskCanvas.addEventListener('mousedown', startDraw);
+        maskCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+
+        maskCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        maskCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        function clearMask() {
+            maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        }
+
+        function undoMask() {
+            if (historyStack.length > 1) {
