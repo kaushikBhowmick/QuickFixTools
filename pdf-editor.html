@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Online PDF Editor - Merge, Split, Sign & JPG to PDF | QuickFix Tools</title>
+    <meta name="description" content="Edit PDF files online for free. Merge PDFs, delete or rotate pages, add text and signatures, or convert JPG images to PDF instantly in your browser.">
+    
+    <!-- Fast Client-Side PDF Libraries -->
+    <script src="https://unpkg.com"></script>
+    <script src="https://cloudflare.com"></script>
+    
+    <style>
+        :root {
+            --primary: #dc2626;
+            --primary-dark: #b91c1c;
+            --blue: #2563eb;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.3rem; font-weight: 800; color: var(--dark); text-decoration: none; }
+        .logo span { color: var(--blue); }
+        .back-btn { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+        .back-btn:hover { color: var(--dark); }
+
+        .container { max-width: 1050px; margin: 2rem auto; padding: 0 1.2rem; }
+
+        .header-box { text-align: center; margin-bottom: 2rem; }
+        .header-box h1 { font-size: 2rem; font-weight: 800; color: var(--dark); }
+        .header-box p { color: var(--muted); }
+
+        /* Tool Switcher Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .panel {
+            display: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .panel.active { display: block; }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            margin-bottom: 1.5rem;
+        }
+
+        .drop-zone:hover { border-color: var(--primary); background: #fef2f2; }
+        .drop-zone p { font-weight: 600; color: var(--dark); margin-top: 0.5rem; }
+        .drop-zone small { color: var(--muted); }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: var(--primary-dark); }
+        .btn-blue { background: var(--blue); }
+        .btn-blue:hover { background: #1d4ed8; }
+
+        /* File List */
+        .file-list { list-style: none; margin: 1rem 0; }
+        .file-item {
+            background: #f1f5f9;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Page Organizer Grid */
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .page-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem;
+            text-align: center;
+            background: #fff;
+            position: relative;
+        }
+
+        .page-card canvas {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .page-actions {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .mini-btn {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-rot { background: #e0f2fe; color: #0369a1; }
+        .btn-del { background: #fee2e2; color: #dc2626; }
+
+        /* Sign & Text Editor */
+        .editor-controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .editor-controls input, .editor-controls select {
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .canvas-wrapper {
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            background: #e2e8f0;
+            padding: 1rem;
+            max-height: 600px;
+        }
+
+        #edit-canvas {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            cursor: crosshair;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">⚡ QuickFix<span>Tools</span></a>
+        <a href="index.html" class="back-btn">← All Tools</a>
+    </nav>
+
+    <div class="container">
+        <div class="header-box">
+            <h1>Advanced PDF Studio</h1>
+            <p>Merge, Delete/Rotate Pages, Sign & Add Text, or Convert Images to PDF — 100% Free & Private</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('merge-panel', this)">1. Merge PDFs</button>
+            <button class="tab-btn" onclick="openTab('organize-panel', this)">2. Delete & Rotate Pages</button>
+            <button class="tab-btn" onclick="openTab('sign-panel', this)">3. Add Text & Sign PDF</button>
+            <button class="tab-btn" onclick="openTab('img2pdf-panel', this)">4. JPG / PNG to PDF</button>
+        </div>
+
+        <!-- PANEL 1: MERGE PDF -->
+        <div id="merge-panel" class="panel active">
+            <div class="drop-zone" onclick="document.getElementById('merge-input').click()">
+                <div style="font-size:2.2rem;">📑</div>
+                <p>Click to Select Multiple PDF Files to Combine</p>
+                <small>Select 2 or more PDF files at once</small>
+                <input type="file" id="merge-input" accept="application/pdf" multiple style="display:none;" onchange="handleMergeFiles(this.files)">
+            </div>
+            <ul id="merge-list" class="file-list"></ul>
+            <button class="btn" onclick="mergePDFs()">Merge & Download Combined PDF</button>
+        </div>
+
+        <!-- PANEL 2: DELETE & ROTATE PAGES -->
+        <div id="organize-panel" class="panel">
+            <div class="drop-zone" onclick="document.getElementById('org-input').click()">
+                <div style="font-size:2.2rem;">✂️</div>
+                <p>Upload a PDF to Delete or Rotate Specific Pages</p>
+                <small>Click any page's Rotate or Delete button below</small>
+                <input type="file" id="org-input" accept="application/pdf" style="display:none;" onchange="loadOrganizePDF(this.files[0])">
+            </div>
+            <div id="pages-container" class="pages-grid"></div>
+            <button id="save-org-btn" class="btn" style="display:none;" onclick="saveOrganizedPDF()">Download Updated PDF</button>
+        </div>
+
+        <!-- PANEL 3: ADD TEXT & SIGNATURE -->
+        <div id="sign-panel" class="panel">
+            <div class="drop-zone" id="sign-drop" onclick="document.getElementById('sign-pdf-input').click()">
+                <div style="font-size:2.2rem;">✍️</div>
+                <p>Upload PDF to Type Text or Place Signature</p>
+                <small>After uploading, click anywhere on the PDF page to place your text or signature</small>
+                <input type="file" id="sign-pdf-input" accept="application/pdf" style="display:none;" onchange="loadSignPDF(this.files[0])">
+            </div>
+
+            <div id="sign-workspace" style="display:none;">
+                <div class="editor-controls">
+                    <select id="page-selector" onchange="renderSignPage()"></select>
+                    <input type="text" id="pdf-text-input" placeholder="Type text here..." value="Approved">
+                    <input type="number" id="pdf-font-size" value="18" min="8" max="72" style="width:75px;" title="Font Size">
