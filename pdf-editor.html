@@ -7,199 +7,192 @@
     <script src="https://cloudflare.com"></script>
     <script src="https://cloudflare.com"></script>
     <style>
-        *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-        body{background:#f1f5f9;color:#1e293b;padding:15px}
-        .card{max-width:1000px;margin:10px auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
-        .drop{border:2px dashed #2563eb;background:#eff6ff;padding:40px 15px;text-align:center;border-radius:12px}
-        .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:10px}
-        .toolbar input,.toolbar select{padding:6px;border:1px solid #cbd5e1;border-radius:6px}
-        .tbtn{padding:7px 12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;font-weight:bold;cursor:pointer}
-        .tbtn.active{background:#2563eb;color:#fff;border-color:#2563eb}
-        .wrap{overflow:auto;border:1px solid #94a3b8;background:#cbd5e1;padding:15px;text-align:center;max-height:600px;border-radius:8px}
-        canvas{background:#fff;cursor:crosshair;max-width:100%;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
-        .save-btn{background:#16a34a;color:#fff;border:none;padding:14px;width:100%;font-size:16px;font-weight:bold;border-radius:8px;cursor:pointer;margin-top:12px}
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+        body{background:#f1f5f9;color:#1e293b;line-height:1.6}
+        nav{background:#fff;border-bottom:1px solid #e2e8f0;padding:1rem 5%;display:flex;justify-content:space-between;align-items:center}
+        .logo{font-size:1.3rem;font-weight:800;color:#0f172a;text-decoration:none}
+        .logo span{color:#2563eb}
+        .container{max-width:1100px;margin:1.5rem auto;padding:0 1rem}
+        .header-box{text-align:center;margin-bottom:1.5rem}
+        .header-box h1{font-size:2rem;font-weight:800;color:#0f172a}
+        .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1.8rem;box-shadow:0 4px 15px rgba(0,0,0,0.04)}
+        .upload-box{border:2px dashed #2563eb;background:#eff6ff;border-radius:12px;padding:3rem 1rem;text-align:center}
+        .file-picker{margin-top:1rem;padding:.65rem;background:#fff;border:1px solid #93c5fd;border-radius:8px;font-size:1rem;cursor:pointer}
+        .toolbar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;background:#f8fafc;border:1px solid #cbd5e1;padding:.9rem;border-radius:10px;margin-bottom:1rem}
+        .toolbar select,.toolbar input{padding:.55rem;border:1px solid #cbd5e1;border-radius:6px;font-size:.9rem}
+        .tool-btn{padding:.55rem .9rem;border:1px solid #cbd5e1;background:#fff;border-radius:6px;font-weight:700;cursor:pointer;font-size:.85rem}
+        .tool-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
+        .btn-danger{background:#fee2e2;color:#dc2626;border-color:#fecaca}
+        .btn-save{background:#16a34a;color:#fff;border:none;padding:.95rem 1.8rem;border-radius:8px;font-size:1.05rem;font-weight:700;cursor:pointer;width:100%;margin-top:1rem}
+        .canvas-wrap{overflow:auto;border:1px solid #94a3b8;background:#cbd5e1;padding:1.2rem;text-align:center;max-height:650px;border-radius:10px}
+        #pdf-canvas{background:#fff;cursor:crosshair;max-width:100%;box-shadow:0 6px 20px rgba(0,0,0,0.2)}
     </style>
 </head>
 <body>
-<div class="card">
-    <div style="display:flex;justify-content:space-between;margin-bottom:15px">
-        <a href="index.html" style="text-decoration:none;font-weight:bold;color:#2563eb">← Back to Home</a>
-        <b>Pro PDF Editor</b>
+
+<nav>
+    <a href="index.html" class="logo">⚡ QuickFix<span>Tools</span></a>
+    <a href="index.html" style="text-decoration:none;font-weight:600;color:#64748b">← All Tools</a>
+</nav>
+
+<div class="container">
+    <div class="header-box">
+        <h1>Pro Online PDF Editor</h1>
+        <p style="color:#64748b">Type New Text • Whiteout/Erase Old Text • Add Signature • Rotate or Delete Pages</p>
     </div>
 
-    <div id="up-box" class="drop">
-        <h2>Select a PDF File to Edit</h2>
-        <p style="color:#64748b;margin:8px 0">Add Text • Whiteout Old Text • Insert Signature • Rotate/Delete Page</p>
-        <input type="file" id="pdf-file" accept=".pdf" onchange="startEdit(this)">
-    </div>
-
-    <div id="ed-box" style="display:none">
-        <div class="toolbar">
-            <select id="pg-sel" onchange="drawPage()"></select>
-            <button type="button" class="tbtn active" id="m-txt" onclick="setMode('txt')">✏️ Add Text</button>
-            <button type="button" class="tbtn" id="m-wht" onclick="setMode('wht')">⬜ Whiteout</button>
-            <input type="text" id="in-txt" value="New Text" placeholder="Type text...">
-            <input type="number" id="in-sz" value="16" min="8" max="72" style="width:60px">
-            <input type="color" id="in-col" value="#000000" style="height:34px">
-            <label class="tbtn">✍️ Signature <input type="file" accept="image/*" style="display:none" onchange="addSig(this)"></label>
-            <button type="button" class="tbtn" onclick="rotPage()">↻ Rotate</button>
-            <button type="button" class="tbtn" style="color:red" onclick="delPage()">🗑️ Delete</button>
-            <button type="button" class="tbtn" style="color:red" onclick="undoAct()">↩️ Undo</button>
+    <div class="card">
+        <div id="upload-section" class="upload-box">
+            <div style="font-size:2.5rem">📄</div>
+            <h2 style="margin-top:.5rem">Select a PDF File to Start Editing</h2>
+            <p style="color:#64748b;font-size:.9rem">100% Free & Private — Works directly in your browser</p>
+            <input type="file" id="pdf-input" class="file-picker" accept=".pdf,application/pdf" onchange="openPDFForEdit(this)">
         </div>
-        <p id="tip" style="color:#2563eb;font-weight:bold;font-size:14px;margin-bottom:8px">💡 Click anywhere on the PDF page below to type text:</p>
-        <div class="wrap"><canvas id="cv"></canvas></div>
-        <button type="button" class="save-btn" onclick="savePDF()">⬇️ Download Edited PDF</button>
+
+        <div id="editor-section" style="display:none">
+            <div class="toolbar">
+                <select id="page-select" onchange="renderCurrentPage()"></select>
+                <button type="button" class="tool-btn active" id="mode-text" onclick="setMode('text')">✏️ Add Text</button>
+                <button type="button" class="tool-btn" id="mode-whiteout" onclick="setMode('whiteout')">⬜ Whiteout (Erase Text)</button>
+                <input type="text" id="text-input" value="New Text" placeholder="Type text here...">
+                <input type="number" id="font-size" value="16" min="8" max="72" style="width:68px" title="Font Size">
+                <input type="color" id="text-color" value="#000000" style="height:36px;padding:2px" title="Text Color">
+                <label class="tool-btn" style="cursor:pointer">
+                    ✍️ Upload Signature
+                    <input type="file" accept="image/*" style="display:none" onchange="loadSignature(this)">
+                </label>
+                <button type="button" class="tool-btn" onclick="rotateCurrentPage()">↻ Rotate Page</button>
+                <button type="button" class="tool-btn btn-danger" onclick="deleteCurrentPage()">🗑️ Delete Page</button>
+                <button type="button" class="tool-btn btn-danger" onclick="undoLastAction()">↩️ Undo</button>
+            </div>
+
+            <p id="guide-tip" style="font-size:.9rem;color:#2563eb;font-weight:700;margin-bottom:.6rem">
+                💡 Mode: Add Text — Click anywhere on the PDF page below to place your text.
+            </p>
+
+            <div class="canvas-wrap"><canvas id="pdf-canvas"></canvas></div>
+            <button type="button" class="btn-save" onclick="exportEditedPDF()">⬇️ Apply Changes & Download Edited PDF</button>
+        </div>
     </div>
 </div>
 
 <script>
-if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+let rawPdfBytes = null, pdfJsDoc = null, currentMode = 'text', editItems = [], pageMeta = [], pendingSigUrl = null;
+
+function setMode(mode) {
+    currentMode = mode;
+    pendingSigUrl = null;
+    document.getElementById('mode-text').classList.toggle('active', mode === 'text');
+    document.getElementById('mode-whiteout').classList.toggle('active', mode === 'whiteout');
+    document.getElementById('guide-tip').textContent = mode === 'text'
+        ? '💡 Mode: Add Text — Type your text above, then click anywhere on the PDF page to place it.'
+        : '💡 Mode: Whiteout — Click on any old text or mistake on the PDF page to cover it with a white box.';
 }
 
-let rawBytes = null, pdfDocView = null, mode = 'txt', edits = [], pages = [], sigImg = null;
-
-function setMode(m) {
-    mode = m; sigImg = null;
-    document.getElementById('m-txt').className = m === 'txt' ? 'tbtn active' : 'tbtn';
-    document.getElementById('m-wht').className = m === 'wht' ? 'tbtn active' : 'tbtn';
-    document.getElementById('tip').innerText = m === 'txt' ? '💡 Click anywhere on the PDF page to place your text:' : '💡 Click on old text to hide it with a white box:';
-}
-
-async function startEdit(inp) {
-    const file = inp.files[0];
+async function openPDFForEdit(input) {
+    const file = input.files[0];
     if (!file) return;
+
     try {
-        rawBytes = await file.arrayBuffer();
-        const libDoc = await PDFLib.PDFDocument.load(rawBytes);
-        const total = libDoc.getPageCount();
-        
-        pages = []; edits = [];
-        const sel = document.getElementById('pg-sel');
+        rawPdfBytes = await file.arrayBuffer();
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(rawPdfBytes), disableWorker: true });
+        pdfJsDoc = await loadingTask.promise;
+
+        editItems = [];
+        pageMeta = [];
+        const sel = document.getElementById('page-select');
         sel.innerHTML = '';
-        for (let i = 0; i < total; i++) {
-            pages.push({ orig: i, rot: 0, del: false });
-            sel.innerHTML += `<option value="${i}">Page ${i + 1} of ${total}</option>`;
+
+        for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+            pageMeta.push({ origIdx: i - 1, rotation: 0, deleted: false });
+            sel.innerHTML += `<option value="${i - 1}">Page ${i} of ${pdfJsDoc.numPages}</option>`;
         }
 
-        if (window.pdfjsLib) {
-            pdfDocView = await pdfjsLib.getDocument({ data: rawBytes.slice(0) }).promise;
-        }
-
-        document.getElementById('up-box').style.display = 'none';
-        document.getElementById('ed-box').style.display = 'block';
-        drawPage();
-    } catch (e) {
-        alert('Error opening PDF: ' + e.message);
+        document.getElementById('upload-section').style.display = 'none';
+        document.getElementById('editor-section').style.display = 'block';
+        renderCurrentPage();
+    } catch (err) {
+        alert('Could not open PDF: ' + err.message);
     }
 }
 
-function addSig(inp) {
-    const f = inp.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = e => { sigImg = e.target.result; document.getElementById('tip').innerText = '✅ Click anywhere on the PDF page to stamp signature:'; };
-    r.readAsDataURL(f);
+function loadSignature(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        pendingSigUrl = e.target.result;
+        document.getElementById('guide-tip').textContent = '✅ Signature Ready! Click anywhere on the PDF page below to stamp it.';
+    };
+    reader.readAsDataURL(file);
 }
 
-function rotPage() {
-    const i = parseInt(document.getElementById('pg-sel').value);
-    pages[i].rot = (pages[i].rot + 90) % 360;
-    drawPage();
+function rotateCurrentPage() {
+    const idx = parseInt(document.getElementById('page-select').value);
+    pageMeta[idx].rotation = (pageMeta[idx].rotation + 90) % 360;
+    renderCurrentPage();
 }
 
-function delPage() {
-    if (pages.filter(p => !p.del).length <= 1) return alert('Cannot delete the only page!');
-    const i = parseInt(document.getElementById('pg-sel').value);
-    pages[i].del = true;
-    const sel = document.getElementById('pg-sel');
+function deleteCurrentPage() {
+    if (pageMeta.filter(p => !p.deleted).length <= 1) return alert('Cannot delete the only remaining page!');
+    const idx = parseInt(document.getElementById('page-select').value);
+    pageMeta[idx].deleted = true;
+    const sel = document.getElementById('page-select');
     sel.innerHTML = '';
-    pages.forEach((p, idx) => { if (!p.del) sel.innerHTML += `<option value="${idx}">Page ${idx + 1}</option>`; });
-    drawPage();
+    pageMeta.forEach((p, i) => { if (!p.deleted) sel.innerHTML += `<option value="${i}">Page ${i + 1}</option>`; });
+    renderCurrentPage();
 }
 
-function undoAct() {
-    const i = parseInt(document.getElementById('pg-sel').value);
-    for (let k = edits.length - 1; k >= 0; k--) {
-        if (edits[k].p === i) { edits.splice(k, 1); break; }
+function undoLastAction() {
+    const idx = parseInt(document.getElementById('page-select').value);
+    for (let i = editItems.length - 1; i >= 0; i--) {
+        if (editItems[i].pageIdx === idx) { editItems.splice(i, 1); break; }
     }
-    drawPage();
+    renderCurrentPage();
 }
 
-async function drawPage() {
-    const i = parseInt(document.getElementById('pg-sel').value);
-    const cv = document.getElementById('cv');
-    const ctx = cv.getContext('2d');
+async function renderCurrentPage() {
+    const idx = parseInt(document.getElementById('page-select').value);
+    const page = await pdfJsDoc.getPage(idx + 1);
+    const totalRot = (page.rotate + pageMeta[idx].rotation) % 360;
+    const viewport = page.getViewport({ scale: 1.4, rotation: totalRot });
 
-    if (pdfDocView) {
-        const pg = await pdfDocView.getPage(i + 1);
-        const vp = pg.getViewport({ scale: 1.3, rotation: (pg.rotate + pages[i].rot) % 360 });
-        cv.width = vp.width; cv.height = vp.height;
-        await pg.render({ canvasContext: ctx, viewport: vp }).promise;
-    } else {
-        cv.width = 600; cv.height = 800;
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 600, 800);
-    }
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
 
-    edits.filter(e => e.p === i).forEach(e => {
-        const x = e.xr * cv.width, y = e.yr * cv.height;
-        if (e.t === 'wht') {
-            ctx.fillStyle = '#fff'; ctx.fillRect(x - 10, y - 16, 130, 24);
-            ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(x - 10, y - 16, 130, 24);
-        } else if (e.t === 'txt') {
-            ctx.font = `bold ${e.sz * 1.3}px Arial`; ctx.fillStyle = e.col; ctx.fillText(e.txt, x, y);
-        } else if (e.t === 'sig') {
-            const im = new Image(); im.onload = () => ctx.drawImage(im, x, y - 20, 120, 45); im.src = e.url;
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    editItems.filter(item => item.pageIdx === idx).forEach(item => {
+        const x = item.xr * canvas.width;
+        const y = item.yr * canvas.height;
+        if (item.type === 'whiteout') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x - 10, y - 16, 140, 26);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(x - 10, y - 16, 140, 26);
+            ctx.setLineDash([]);
+        } else if (item.type === 'text') {
+            ctx.font = `bold ${item.size * 1.4}px Arial, sans-serif`;
+            ctx.fillStyle = item.color;
+            ctx.fillText(item.text, x, y);
+        } else if (item.type === 'sig') {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, x, y - 25, 130, 50);
+            img.src = item.imgUrl;
         }
     });
 }
 
-document.getElementById('cv').onclick = function(e) {
-    const r = this.getBoundingClientRect();
-    const xr = (e.clientX - r.left) / r.width, yr = (e.clientY - r.top) / r.height;
-    const p = parseInt(document.getElementById('pg-sel').value);
-    if (sigImg) {
-        edits.push({ p, t: 'sig', url: sigImg, xr, yr }); sigImg = null; setMode('txt');
-    } else if (mode === 'wht') {
-        edits.push({ p, t: 'wht', xr, yr });
-    } else {
-        const txt = document.getElementById('in-txt').value;
-        if (txt) edits.push({ p, t: 'txt', txt, sz: parseInt(document.getElementById('in-sz').value), col: document.getElementById('in-col').value, xr, yr });
-    }
-    drawPage();
-};
+document.getElementById('pdf-canvas').addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const xr = (e.clientX - rect.left) / rect.width;
+    const yr = (e.clientY - rect.top) / rect.height;
+    const pageIdx = parseInt(document.getElementById('page-select').value);
 
-async function savePDF() {
-    const { PDFDocument, rgb, degrees } = PDFLib;
-    const src = await PDFDocument.load(rawBytes);
-    const out = await PDFDocument.create();
-
-    for (let i = 0; i < pages.length; i++) {
-        if (pages[i].del) continue;
-        const [pg] = await out.copyPages(src, [pages[i].orig]);
-        if (pages[i].rot) pg.setRotation(degrees(pg.getRotation().angle + pages[i].rot));
-        out.addPage(pg);
-
-        const { width, height } = pg.getSize();
-        for (let e of edits.filter(x => x.p === i)) {
-            const px = e.xr * width, py = height - (e.yr * height);
-            if (e.t === 'wht') {
-                pg.drawRectangle({ x: px - 8, y: py - 6, width: 100, height: 18, color: rgb(1, 1, 1) });
-            } else if (e.t === 'txt') {
-                const h = e.col.replace('#', '');
-                pg.drawText(e.txt, { x: px, y: py, size: e.sz, color: rgb(parseInt(h.substr(0,2),16)/255, parseInt(h.substr(2,2),16)/255, parseInt(h.substr(4,2),16)/255) });
-            } else if (e.t === 'sig') {
-                const b = await fetch(e.url).then(res => res.arrayBuffer());
-                const em = e.url.includes('png') ? await out.embedPng(b) : await out.embedJpg(b);
-                pg.drawImage(em, { x: px, y: py - 20, width: 100, height: 40 });
-            }
-        }
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([await out.save()], { type: 'application/pdf' }));
-    a.download = 'Edited_Document.pdf';
-    a.click();
-}
-</script>
-</body>
-</html>
+    if (pendingSigUrl) {
+        editItems.push({ pageIdx, type: 'sig', imgUrl: pendingSigUrl, xr, yr });
+        pendingSigUrl = null;
+        setMode('text');
