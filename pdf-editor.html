@@ -1,104 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free Online PDF Editor | QuickFix Tools</title>
-    <script src="https://cloudflare.com"></script>
-    <script src="https://cloudflare.com"></script>
-    <style>
-        *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
-        body{background:#f8fafc;color:#1e293b;line-height:1.6}
-        nav{background:#fff;border-bottom:1px solid #e2e8f0;padding:1rem 5%;display:flex;justify-content:space-between;align-items:center}
-        .logo{font-size:1.3rem;font-weight:800;color:#0f172a;text-decoration:none}
-        .logo span{color:#2563eb}
-        .container{max-width:950px;margin:1.5rem auto;padding:0 1rem}
-        .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.5rem;margin-bottom:1rem}
-        .tab-btn{background:#fff;border:1px solid #cbd5e1;padding:.8rem;border-radius:10px;font-weight:700;cursor:pointer}
-        .tab-btn.active{background:#dc2626;color:#fff;border-color:#dc2626}
-        .panel{display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.5rem}
-        .panel.active{display:block}
-        .box{border:2px dashed #94a3b8;background:#f8fafc;border-radius:12px;padding:1.8rem 1rem;text-align:center;margin-bottom:1rem}
-        .btn{background:#dc2626;color:#fff;border:none;padding:.85rem;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:.8rem}
-        .msg{background:#dcfce7;color:#166534;padding:.6rem 1rem;border-radius:8px;font-weight:700;margin-bottom:.8rem;display:none}
-        .item{background:#f1f5f9;padding:.6rem 1rem;border-radius:8px;margin-bottom:.4rem;display:flex;justify-content:space-between;font-weight:600}
-        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;margin-top:1rem}
-        .pcard{border:1px solid #cbd5e1;border-radius:8px;padding:.5rem;text-align:center}
-        .pcard canvas{width:100%;height:auto;transition:transform .2s}
-        .wrap{overflow:auto;border:1px solid #cbd5e1;background:#e2e8f0;padding:1rem;text-align:center;max-height:500px;margin-top:.8rem}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Studio | QuickFix Tools</title>
+<script src="https://cloudflare.com"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f8fafc;margin:0;padding:20px;color:#1e293b}
+.box{max-width:700px;margin:20px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.drop{border:2px dashed #94a3b8;padding:30px;text-align:center;border-radius:10px;background:#f1f5f9;margin-bottom:15px}
+.btn{background:#dc2626;color:#fff;border:none;padding:12px;width:100%;font-size:16px;font-weight:bold;border-radius:8px;cursor:pointer;margin-top:10px}
+.ok{background:#dcfce7;color:#166534;padding:10px;border-radius:6px;font-weight:bold;margin:10px 0;display:none}
+</style>
 </head>
 <body>
-<nav><a href="index.html" class="logo">⚡ QuickFix<span>Tools</span></a><a href="index.html" style="text-decoration:none;font-weight:600;color:#64748b">← All Tools</a></nav>
-<div class="container">
-    <h1 style="text-align:center;margin-bottom:1.2rem">Advanced PDF Studio</h1>
-    <div class="tabs">
-        <button class="tab-btn active" onclick="tab('p1',this)">1. Merge PDFs</button>
-        <button class="tab-btn" onclick="tab('p2',this)">2. Delete & Rotate</button>
-        <button class="tab-btn" onclick="tab('p3',this)">3. Sign & Add Text</button>
-        <button class="tab-btn" onclick="tab('p4',this)">4. JPG to PDF</button>
+<div class="box">
+    <a href="index.html" style="text-decoration:none;color:#2563eb;font-weight:bold">← Back to Home</a>
+    <h2 style="text-align:center">Merge PDFs (Combine Files)</h2>
+    <div class="drop">
+        <p><b>Select 2 or more PDF files:</b></p>
+        <input type="file" id="f" accept=".pdf" multiple onchange="showFiles()">
     </div>
-
-    <div id="p1" class="panel active">
-        <div class="box"><p><b>Select 2 or More PDFs</b></p><br><input type="file" accept=".pdf" multiple onchange="addPdf(this)"></div>
-        <div id="m1" class="msg"></div><div id="l1"></div>
-        <button class="btn" onclick="doMerge()">Merge & Download PDF</button>
-    </div>
-
-    <div id="p2" class="panel">
-        <div class="box"><p><b>Select PDF to Delete or Rotate Pages</b></p><br><input type="file" accept=".pdf" onchange="loadOrg(this)"></div>
-        <div id="m2" class="msg"></div><div id="g2" class="grid"></div>
-        <button id="b2" class="btn" style="display:none" onclick="saveOrg()">Download Updated PDF</button>
-    </div>
-
-    <div id="p3" class="panel">
-        <div id="u3" class="box"><p><b>Select PDF to Type Text or Sign</b></p><br><input type="file" accept=".pdf" onchange="loadSign(this)"></div>
-        <div id="w3" style="display:none">
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;background:#f1f5f9;padding:.8rem;border-radius:8px">
-                <select id="pg3" onchange="drawSign()"></select>
-                <input type="text" id="tx3" value="Approved" style="padding:.4rem">
-                <input type="number" id="sz3" value="18" style="width:65px;padding:.4rem">
-                <input type="file" accept="image/*" onchange="loadSigImg(this)">
-            </div>
-            <p style="font-size:.85rem;color:#2563eb;font-weight:700;margin-top:.5rem">Click anywhere on the PDF below to stamp text or signature:</p>
-            <div class="wrap"><canvas id="cv3" style="background:#fff;cursor:crosshair;max-width:100%"></canvas></div>
-            <button class="btn" style="background:#2563eb" onclick="saveSign()">Download Signed PDF</button>
-        </div>
-    </div>
-
-    <div id="p4" class="panel">
-        <div class="box"><p><b>Select JPG / PNG Images</b></p><br><input type="file" accept="image/jpeg,image/png" multiple onchange="addImg(this)"></div>
-        <div id="m4" class="msg"></div><div id="l4"></div>
-        <button class="btn" onclick="doImgPdf()">Convert Images to PDF</button>
-    </div>
+    <div id="status" class="ok"></div>
+    <button class="btn" onclick="mergeNow()">Merge & Download PDF</button>
 </div>
-
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cloudflare.com';
-function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');b.classList.add('active')}
-function dl(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;a.click()}
-
-let f1=[];
-function addPdf(inp){for(let f of inp.files)f1.push(f);inp.value='';ui1()}
-function ui1(){const m=document.getElementById('m1');m.style.display='block';m.innerText=f1.length===1?'✅ 1 PDF added! Add 1 more PDF to merge.':`✅ ${f1.length} PDFs ready!`;document.getElementById('l1').innerHTML=f1.map((f,i)=>`<div class="item"><span>📄 ${f.name}</span><button onclick="f1.splice(${i},1);ui1()" style="color:red;border:none;cursor:pointer">✖</button></div>`).join('')}
-async function doMerge(){if(f1.length<2)return alert('Select at least 2 PDFs!');const out=await PDFLib.PDFDocument.create();for(let f of f1){const d=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(p=>out.addPage(p))}dl(await out.save(),'Merged.pdf')}
-
-let b2=null,s2=[];
-async function loadOrg(inp){const f=inp.files[0];if(!f)return;b2=await f.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:b2.slice(0)}).promise;const g=document.getElementById('g2');g.innerHTML='';s2=[];for(let i=1;i<=pdf.numPages;i++){s2.push({i:i-1,r:0,d:false});const pg=await pdf.getPage(i),vp=pg.getViewport({scale:.3});const c=document.createElement('div');c.className='pcard';c.id='c'+i;const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;c.innerHTML=`<b>Page ${i}</b>`;c.appendChild(cv);c.innerHTML+=`<div style="margin-top:4px"><button onclick="rot(${i})">↻</button> <button onclick="del(${i})" style="color:red">🗑️</button></div>`;g.appendChild(c)}document.getElementById('m2').style.display='block';document.getElementById('m2').innerText=`✅ ${pdf.numPages} Pages Loaded!`;document.getElementById('b2').style.display='block'}
-function rot(i){s2[i-1].r=(s2[i-1].r+90)%360;document.querySelector('#c'+i+' canvas').style.transform=`rotate(${s2[i-1].r}deg)`}
-function del(i){s2[i-1].d=true;document.getElementById('c'+i).style.display='none'}
-async function saveOrg(){const src=await PDFLib.PDFDocument.load(b2),out=await PDFLib.PDFDocument.create();for(let x of s2)if(!x.d){const [p]=await out.copyPages(src,[x.i]);p.setRotation(PDFLib.degrees(p.getRotation().angle+x.r));out.addPage(p)}dl(await out.save(),'Edited.pdf')}
-
-let b3=null,doc3=null,n3=[],sig3=null;
-async function loadSign(inp){const f=inp.files[0];if(!f)return;b3=await f.arrayBuffer();doc3=await pdfjsLib.getDocument({data:b3.slice(0)}).promise;n3=[];const s=document.getElementById('pg3');s.innerHTML='';for(let i=1;i<=doc3.numPages;i++)s.innerHTML+=`<option value="${i}">Page ${i}</option>`;document.getElementById('u3').style.display='none';document.getElementById('w3').style.display='block';drawSign()}
-function loadSigImg(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{sig3=e.target.result;alert('✅ Signature ready! Click on PDF page to stamp.')};r.readAsDataURL(f)}
-async function drawSign(){const pn=parseInt(document.getElementById('pg3').value),pg=await doc3.getPage(pn),vp=pg.getViewport({scale:1.2}),cv=document.getElementById('cv3'),ctx=cv.getContext('2d');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:ctx,viewport:vp}).promise;n3.filter(x=>x.p===pn-1).forEach(x=>{const px=x.xr*cv.width,py=x.yr*cv.height;if(x.t==='txt'){ctx.font=`bold ${x.sz*1.2}px Arial`;ctx.fillText(x.txt,px,py)}else{const im=new Image();im.onload=()=>ctx.drawImage(im,px,py-20,120,45);im.src=x.u}})}
-document.getElementById('cv3').onclick=function(e){const r=this.getBoundingClientRect(),xr=(e.clientX-r.left)/r.width,yr=(e.clientY-r.top)/r.height,p=parseInt(document.getElementById('pg3').value)-1;if(sig3){n3.push({p,t:'sig',u:sig3,xr,yr});sig3=null}else{const txt=document.getElementById('tx3').value;if(txt)n3.push({p,t:'txt',txt,sz:parseInt(document.getElementById('sz3').value),xr,yr})}drawSign()};
-async function saveSign(){const doc=await PDFLib.PDFDocument.load(b3),pgs=doc.getPages();for(let x of n3){const pg=pgs[x.p],{width,height}=pg.getSize(),px=x.xr*width,py=height-(x.yr*height);if(x.t==='txt')pg.drawText(x.txt,{x:px,y:py,size:x.sz});else{const b=await fetch(x.u).then(r=>r.arrayBuffer()),em=x.u.includes('png')?await doc.embedPng(b):await doc.embedJpg(b);pg.drawImage(em,{x:px,y:py-20,width:100,height:40})}}dl(await doc.save(),'Signed.pdf')}
-
-let f4=[];
-    function addImg(inp){for(let f of inp.files)f4.push(f);inp.value='';const m=document.getElementById('m4');m.style.display='block';m.innerText=`✅ ${f4.length} Image(s) Ready!`;document.getElementById('l4').innerHTML=f4.map((f,i)=>`<div class="item"><span>🖼️ ${f.name}</span><button onclick="f4.splice(${i},1);addImg({files:[]})" style="color:red;border:none;cursor:pointer">✖</button></div>`).join('')}
-async function doImgPdf(){if(!f4.length)return alert('Select images first!');const doc=await PDFLib.PDFDocument.create();for(let f of f4){const b=await f.arrayBuffer(),im=f.type.includes('png')?await doc.embedPng(b):await doc.embedJpg(b),pg=doc.addPage([im.width,im.height]);pg.drawImage(im,{x:0,y:0,width:im.width,height:im.height})}dl(await doc.save(),'Images.pdf')}
+let list = [];
+function showFiles() {
+    let inp = document.getElementById('f');
+    for (let file of inp.files) { list.push(file); }
+    let st = document.getElementById('status');
+    st.style.display = 'block';
+    st.innerText = '✅ Added ' + list.length + ' PDF(s): ' + list.map(x => x.name).join(', ');
+}
+async function mergeNow() {
+    if (list.length < 2) { alert('Please select at least 2 PDF files!'); return; }
+    const out = await PDFLib.PDFDocument.create();
+    for (let file of list) {
+        const bytes = await file.arrayBuffer();
+        const doc = await PDFLib.PDFDocument.load(bytes);
+        const pages = await out.copyPages(doc, doc.getPageIndices());
+        pages.forEach(p => out.addPage(p));
+    }
+    const finalBytes = await out.save();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([finalBytes], {type: 'application/pdf'}));
+    a.download = 'Merged.pdf';
+    a.click();
+}
 </script>
 </body>
 </html>
